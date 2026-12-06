@@ -1,0 +1,118 @@
+{% extends 'devnavbar.html' %}
+{% block content1 %}
+<style>
+  body {
+    background-color: #000; 
+    font-family: 'Segoe UI', sans-serif;
+    color: #32cd32; 
+  }
+
+  .form-container {
+    background: #111;
+    border-radius: 15px;
+    box-shadow: 0px 0px 20px rgba(50, 205, 50, 0.3);
+    padding: 30px;
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #32cd32;
+  }
+
+  .form-control, .form-select {
+    background-color: #000;
+    border: 1px solid #32cd32;
+    color: #32cd32;
+  }
+
+  .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 8px #32cd32;
+    border-color: #32cd32;
+    background-color: #000;
+    color: #32cd32;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  .btn-submit {
+    background-color: #32cd32;
+    color: #000;
+    font-weight: bold;
+    border-radius: 10px;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .btn-submit:hover {
+    background-color: #28a428;
+    color: #fff;
+  }
+</style>
+{% endblock %}
+
+{% block content2 %}
+{% if messages %}
+  {% for message in messages %}
+    {% if message.tags == 'warning' %}
+      <div class="alert alert-danger alert-dismissible text-center" role="alert">
+    {% else %}
+      <div class="alert alert-success alert-dismissible text-center" role="alert">
+    {% endif %}
+        <h2 style="text-align: center;">{{ message }}</h2>
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+  {% endfor %}
+{% endif %}
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+  <div class="form-container">
+    <h2 class="text-center mb-4">Module Progress Update</h2>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+
+      <div class="mb-3">
+        <label class="form-label">Select Module</label>
+        <select name="module" class="form-control" required>
+          <option value="">-- Choose a module --</option>
+          {% for module in modules %}
+            <option value="{{ module.id }}">{{ module.module_name }} ({{module.project.project_name}}) </option>
+          {% endfor %}
+        </select>
+      </div>
+
+
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="description" rows="4" placeholder="Enter details of your progress..." class="form-control" required></textarea>
+      </div>
+
+
+      <div class="mb-3">
+        <label class="form-label">Attach File (if any)</label>
+        <input type="file" name="submit_progress" class="form-control">
+      </div>
+
+
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-control" required>
+          <option value="">-- Select status --</option>
+          <option value="in_progress">In Progress</option>
+          <option value="delayed">Delayed</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-submit">Update Progress</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

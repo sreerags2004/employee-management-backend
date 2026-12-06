@@ -1,0 +1,59 @@
+{% extends 'loginnavbar.html' %}
+{% block content1 %}
+<style>
+    .signup-container {
+        background: linear-gradient(135deg,#fef6e4 0%,#e0f7fa 100%);
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        margin-top: 80px;
+    }
+    input, select {
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content2 %}
+<div class="container">
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="signup-container">
+                <h2 class="text-center mb-4">Team Lead Signup</h2>
+                <form method="POST" action="{% url 'signin' %}">
+                    {% csrf_token %}
+                    <input type="text" name="first_name" class="form-control mb-3" placeholder="First Name" required>
+                    <input type="text" name="last_name" class="form-control mb-3" placeholder="Last Name" required>
+                    <input type="text" name="username" class="form-control mb-3" placeholder="Username" required>
+                    <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
+                    <input type="password" name="pwd" class="form-control mb-3" placeholder="Password" required>
+                    <input type="password" name="cpwd" class="form-control mb-3" placeholder="Confirm Password" required>
+                    <input type="text" name="phonenumber" class="form-control mb-3" placeholder="Phone Number" required>
+
+                    <select name="department" class="form-control mb-3" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.dpt_name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="btn btn-warning btn-block">Create Team Lead</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

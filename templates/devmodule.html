@@ -1,0 +1,54 @@
+{% extends 'devnavbar.html' %}
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center text-dark">My Tasks</h2>
+
+    {% if modules %}
+    <div class="row">
+        {% for module in modules %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-dark">{{ module.module_name }}</h5>
+                    <p class="card-text text-muted">
+                        <strong>Description:</strong> {{ module.description|truncatewords:15 }} <br>
+                        <strong>Start Date:</strong> {{ module.startdate|date:"M d, Y" }} <br>
+                        <strong>End Date:</strong> {{ module.enddate|date:"M d, Y" }}
+                    </p>
+                </div>
+                <div class="card-footer bg-white border-0 justify-content-evenly">
+                    {% if module.status == 'not_started' %}
+                    <a href="{% url 'devmodulestatus' module.id %}" class="btn btn-sm btn-warning">start</a>
+                    {% elif module.status == 'in_progress' %}
+                    <a href="" class="btn btn-sm btn-danger">submit</a>
+                    {% elif module.status == 'completed' %}
+                    <a href="" class="btn btn-sm btn-info" disabled>completed</a>
+                    {% endif %}
+                    <a href="{{module.requirement.url}}" class="btn btn-sm btn-success">
+                        <i class="fas fa-eye"></i> requirement
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-folder-open"></i> No modules assigned yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

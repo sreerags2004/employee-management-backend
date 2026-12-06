@@ -1,0 +1,51 @@
+{% extends 'loginnavbar.html' %}
+{% block content1 %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #198754 0%, #151616 100%);
+        min-height: 90vh;
+        color: white;
+    }
+    .hero-body {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        max-width: 800px;
+        backdrop-filter: blur(8px);
+        animation: fadeInUp 1s ease-in-out;
+        color: #fff;
+    }
+    .btn-primary {
+        background-color: #0dcaf0;
+        border: none;
+    }
+    .btn-primary:hover {
+        background-color: #198754;
+    }
+    .btn-outline-dark {
+        border-color: #f0ad4e;
+        color: #f0ad4e;
+    }
+    .btn-outline-dark:hover {
+        background-color: #f0ad4e;
+        color: white;
+    }
+    .manag{
+        color: #69ff8e;
+    }
+</style>
+{% endblock %}
+
+{% block content2 %}
+<div class="container-fluid hero-section d-flex align-items-center justify-content-center text-center">
+    <div class="hero-body p-5">
+        <h1 class="display-4 font-weight-bold">
+            Welcome to <span class="manag">Manageoo</span>
+        </h1>
+        <p>An Intelligent IT Project Management System for Admins, Team Leads, and Developers.</p>
+        <div class="mt-4">
+            <a href="{% url 'loginpage' %}" class="btn btn-primary">Lets Goo</a>
+            <a href="{% url 'about' %}" class="btn btn-outline-dark">Learn More</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

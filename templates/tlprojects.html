@@ -1,0 +1,56 @@
+{% extends 'tlnavbar.html' %}
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center text-success">My Projects</h2>
+
+    {% if projects %}
+    <div class="row">
+        {% for project in projects %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-dark">{{ project.project_name }}</h5>
+                    <p class="card-text text-muted">
+                        <strong>Description:</strong> {{ project.description|truncatewords:15 }} <br>
+                        <strong>Client Name:</strong> {{ project.client_name}} <br>
+                        <strong>Client Details:</strong> {{ project.client_detail|truncatewords:15 }} <br>
+                        <strong>Start Date:</strong> {{ project.startdate|date:"M d, Y" }} <br>
+                        <strong>End Date:</strong> {{ project.enddate|date:"M d, Y" }}
+                    </p>
+                </div>
+                <div class="card-footer bg-white border-0 justify-content-evenly">
+                    {% if project.status == 'not_started' %}
+                    <a href="{% url 'start_project' project.id %}" class="btn btn-sm btn-warning">start</a>
+                    {% elif project.status == 'in_progress' %}
+                    <a href="{% url 'tl_project_update_view' %}" class="btn btn-sm btn-danger">submit</a>
+                    {% elif project.status == 'completed' %}
+                    <a href="" class="btn btn-sm btn-info" disabled>completed</a>
+                    {% endif %}
+                    <a href="{{project.requirement.url}}" class="btn btn-sm btn-success">
+                        <i class="fas fa-eye"></i> requirement
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-folder-open"></i> No projects assigned yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

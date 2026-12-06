@@ -1,0 +1,156 @@
+{% extends 'adminnavbar.html' %}
+{% block content1 %}
+<style>
+
+
+    .container-fluid {
+        margin-top: 30px;
+        width: 100%;
+    }
+
+    h2 {
+        color: #74ff4d;
+        font-weight: 600;
+    }
+
+    .table {
+        background: #111;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0, 255, 0, 0.15);
+        color: #e0ffe0;
+    }
+
+    th {
+        background: #003300;
+        color: #74ff4d;
+        text-align: center;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    td {
+        text-align: center;
+        vertical-align: middle;
+        word-wrap: break-word;
+    }
+
+    .table tbody tr:hover {
+        background-color: #002200;
+    }
+
+    .status-badge {
+        display: inline-flex;             
+        align-items: center;           
+        justify-content: center;
+        min-width: 110px;              
+        padding: 6px 14px;
+        border-radius: 20px;             
+        font-size: 0.85rem;
+        text-transform: capitalize;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+
+    .not_started { background: #f0ad4e; color: white; }
+    .in_progress { background: #0dcaf0; color: white; }
+    .completed { background: #198754; color: white; }
+
+    .btn-primary {
+        background-color: #009933;
+        border-color: #00cc44;
+        color: #fff;
+        transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+        background-color: #00cc44;
+        border-color: #00ff55;
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background-color: #b30000;
+        border-color: #ff1a1a;
+        color: #fff;
+        transition: all 0.2s ease;
+    }
+    .btn-danger:hover {
+        background-color: #ff1a1a;
+        border-color: #ff4d4d;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container-fluid">
+    <h2 class="mb-4 text-center">All Projects</h2>
+    <div class="table-responsive">
+        <table class="table table-borderless ">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Project Name</th>
+                    <th>Description</th>
+                    <th>Requirement File</th>
+                    <th>Team Lead</th>
+                    <th>Client Name</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ project.project_name }}</td>
+                    <td class="">{{ project.description|truncatewords:15 }}</td>
+                    <td>
+                        {% if project.requirement %}
+                            <a href="{{ project.requirement.url }}"  class="btn btn-sm btn-primary">View</a>
+                        {% else %}
+                            No File
+                        {% endif %}
+                    </td>
+                    {% if project.teamlead %}
+                    <td>{{ project.teamlead.user.first_name }} {{ project.teamlead.user.last_name }}</td>
+                    {% else %}
+                    <td>not assigned</td>
+                    {% endif %}
+                    <td>{{project.client_name}}</td>
+                    <td>{{ project.startdate }}</td>
+                    <td>{{ project.enddate }}</td>
+                    <td >
+                        <span class="status-badge {{ project.status }}">
+                            {{ project.get_status_display }}
+                        </span>
+                    </td>
+                    <td colspan="2" class="d-flex"><a href="{% url 'editproject' project.id %}" class="btn btn-primary">edit</a>
+                    <a href="{% url 'deleteproject' project.id %}" onclick="return confirm('are you sure you want to delete ');"  class="btn btn-danger ml-3">delete</a> </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">No projects assigned yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

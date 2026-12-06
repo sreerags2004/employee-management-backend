@@ -1,0 +1,67 @@
+{% extends 'tlnavbar.html' %}
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container my-5">
+    <h2 class="text-center text-success mb-4">My Progress</h2>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th>File</th>
+                    <th>Updated On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for progress in progresses %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ progress.project.project_name }}</td>
+                    <td>
+                        {% if progress.status == "completed" %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif progress.status == "in_progress" %}
+                            <span class="badge bg-warning text-dark">In Progress</span>
+                        {% elif progress.status == "blocked" %}
+                            <span class="badge bg-danger text-dark">Blocked</span>
+                        {% elif progress.status == "delayed" %}
+                            <span class="badge bg-primary text-">Delayed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Not Started</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ progress.submit_description }}</td>
+                    <td>
+                    {% if progress.submit_progress %}
+                        <a href="{{ progress.submit_progress.url }}" class="btn btn-sm btn-outline-dark">Download</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                    </td>
+                    <td>{{ progress.submit_date|date:"Y-m-d" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-muted">No progress records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manageoo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        html,body{
+            font-family: "Poppins", sans-serif;
+            height: 120%;
+            background:linear-gradient(#cbffd7 0%, black 100%);
+            display: flex;
+            flex-direction: column;            
+        }
+        .navbar-brand{
+
+            color: rgb(74, 255, 77);
+            transition: transform 0.3s ease;
+            font-size: 40px;
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+        }
+        .navbar-brand:hover{
+            color: rgb(74, 255, 77);transform: scale(1.3);
+        }
+
+        .my-navbar .nav-link {
+            color: rgb(255, 255, 255) !important;
+            transition: transform 0.3s ;
+        }
+
+        .my-navbar .nav-link:hover {
+            color: rgb(0, 255, 110) !important;
+            transform: translateY(-5px); 
+
+        }
+        a{
+
+            text-decoration: none;
+            font-size: 100%;
+            color: rgb(255, 255, 255);
+        }
+        a:hover{
+            text-decoration: none;
+  
+        }
+
+        nav{
+            background-color:rgb(0, 0, 0);
+            transition: color 0.5s ease,background-color 0.3s ease;
+        }
+
+        main {
+            flex: 1;  
+        }
+        footer{
+        background-color: rgb(0, 0, 0);
+        }
+.notification-dot {
+    display: none; 
+    position: absolute;
+    top: 0px;      
+    right: 10px;   
+    height: 18px;
+    width: 18px;
+    background-color: red;
+    border-radius: 50%;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 18px; 
+}
+
+
+        .ham{
+            border-radius: 5px;
+            background-color: rgba(122, 255, 136, 0.5);
+        }
+
+
+    </style>
+    {% block content1 %}
+    {% endblock %}
+</head>
+<body>
+        <nav class="navbar navbar-light  navbar-expand-sm my-navbar ">
+                <a href="" class="navbar-brand text-success ">Manageoo</a>
+
+            <button class="navbar-toggler" data-toggle ="collapse" data-target="#colnav">
+                <span class="navbar-toggler-icon   ham"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-between" id="colnav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a href="{% url 'tlhome' %}" class="nav-link">Home</a>              
+                    </li>
+<li class="nav-item position-relative">
+    <a href="{% url 'tlnotificationpage' %}" class="nav-link">
+        Notifications
+        <span id="notif" class="notification-dot"></span>
+    </a>
+</li>
+                    <li class="nav-item">
+                        <a href="{% url 'tlprojects' %}" id="as-prj" class="nav-link">Assigned Projects</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'tlprogress' %}" class="nav-link" >My Progress</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'tlprofile' %}" class="nav-link">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'logoutuser' %}" class="nav-link">Logout</a>
+                    </li>
+                </ul>
+
+        </nav>
+        <main>
+        {% block content2 %}
+        {% endblock %}
+        </main>
+        <footer class="bg-secendory text-light text-center py-4 footer">
+        <div class="">
+            <p class="mb-2">&copy; 2024 Manageoo. All rights reserved.</p>
+            <div>
+            <a href="#" class="text-light mx-2"><i class="fab fa-facebook fa-lg"></i></a>
+            <a href="#" class="text-light mx-2"><i class="fab fa-instagram fa-lg"></i></a>
+            <a href="#" class="text-light mx-2"><i class="fab fa-twitter fa-lg"></i></a>
+            </div>
+        </div>
+        </footer> 
+<script>
+    $(document).ready(function(){
+        load_notif_count();
+        load_as_prj_count();
+    })
+    function load_as_prj_count() {
+          $.ajax({
+            url:'{% url "load_as_prj_count" %}',
+            type : 'GET',
+            datatype: 'json',
+            success:function(response){
+                var count = response.count;
+                if (count ){
+                    $('#as-prj').text('Assigned Projects ('+count+')')
+                }
+
+            }
+
+          })  
+    }
+function load_notif_count() {
+    $.ajax({
+        url: '{% url "load_notif_count" %}',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+            let count = response.count;
+            if (count > 0) {
+                $('#notif').text(count).show();  // show count inside dot
+            } else {
+                $('#notif').hide();  // hide if no notifications
+            }
+        }
+    });
+}
+
+</script>    
+</body>
+</html>

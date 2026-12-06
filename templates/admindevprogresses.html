@@ -1,0 +1,195 @@
+{% extends "adminnavbar.html" %}
+{% block content1 %}
+<style>
+/* Table Styles */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #28a745, #218838);
+    color: #fff;
+    vertical-align: middle;
+    text-align: center;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #f8f9fa;
+    background-color: #343a40;
+    transition: background 0.3s, transform 0.2s;
+}
+
+
+/* Badge Styles */
+.badge {
+    font-size: 0.85rem;
+    padding: 0.4em 0.6em;
+    border-radius: 10px;
+    text-transform: uppercase;
+}
+
+/* Status Colors */
+.bg-success {
+    background-color: #28a745 !important;
+}
+.bg-info {
+    background-color: #17a2b8 !important;
+}
+.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+}
+
+/* Filter Select & Input Styles */
+.form-select, input[type="date"] {
+    border-radius: 8px;
+    padding: 5px 10px;
+    background-color: #212529;
+    color: #fff;
+    border: 1px solid #28a745;
+    transition: all 0.3s;
+}
+
+.form-select:hover, input[type="date"]:hover,
+.form-select:focus, input[type="date"]:focus {
+    border-color: #17a2b8;
+    background-color: #343a40;
+    color: #fff;
+    outline: none;
+    box-shadow: 0 0 8px rgba(23,162,184,0.5);
+}
+
+/* Buttons */
+.btn-outline-primary {
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.btn-outline-primary:hover {
+    background-color: #28a745;
+    color: #fff;
+    transform: scale(1.05);
+}
+
+/* Table Responsive */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Headings */
+h2 {
+    font-weight: 700;
+    color: #000000;
+
+}
+</style>
+
+{% endblock %}
+{% block content2 %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4 text-center">Developer Progresses</h2>
+
+    <!-- Filtering Form -->
+
+
+    <!-- Progress Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <form  method="get">
+                    <th>#</th>
+                    <th>Developer</th>
+                    <th>Team Lead
+                        <select name="teamlead" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Team Lead --</option>
+                    {% for tl in teamleads %}
+                        <option value="{{ tl.user.id }}" {% if selected.teamlead == tl.user.id|stringformat:"s" %}selected{% endif %}>
+                            {{ tl.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+                    </th>
+                    <th>Project
+                        <select name="project" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Project --</option>
+                    {% for prj in projects %}
+                        <option value="{{ prj.id }}" {% if selected.project == prj.id|stringformat:"s" %}selected{% endif %}>
+                            {{ prj.project_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                    </th>
+                    <th>Module
+                        <select name="module" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Module --</option>
+                    {% for mod in modules %}
+                        <option value="{{ mod.id }}" {% if selected.module == mod.id|stringformat:"s" %}selected{% endif %}>
+                            {{ mod.module_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                    </th>
+                    <th>Status
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Status --</option>
+                    {% for st in statuses %}
+                        <option value="{{ st }}" {% if selected.status == st %}selected{% endif %}>
+                            {{ st|capfirst }}
+                        </option>
+                    {% endfor %}
+                </select>
+                    </th>
+                    <th>Submitted File
+                        <select name="submitted" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Submitted File --</option>
+                    <option value="yes" {% if selected.submitted == "yes" %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if selected.submitted == "no" %}selected{% endif %}>No</option>
+                </select>
+                    </th>
+                    <th>Updated At
+                        <input type="date" name="submit_date" class="form-control" value="{{ selected.submit_date }}" onchange="this.form.submit()">
+                    </th>
+                    </form>
+                </tr>
+            </thead>
+            <tbody>
+                {% for progress in progresses %}
+                <tr>
+                    <td>{{forloop.counter}}</td>
+                    <td>{{ progress.user.username }}</td>
+                    <td>{{ progress.module.project.teamlead.user.username }}</td>
+                    <td>{{ progress.module.project.project_name }}</td>
+                    <td>{{ progress.module.module_name }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if progress.status == 'completed' %}bg-success
+                            {% elif progress.status == 'in_progress' %}bg-info
+                            {% else %}bg-warning{% endif %}">
+                            {{ progress.status|capfirst }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if progress.submit_progress %}
+                            <a href="{{ progress.submit_progress.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                        {% else %}
+                            <span class="text-muted">No File</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-light">{{ progress.submit_date|date:"d-m-Y " }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No progresses found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'tlnavbar.html' %}
+{% block content1 %}
+<style>
+    .container{
+        max-width: 600px; 
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 0 17px rgba(3, 30, 235, 0.1);
+        background: linear-gradient(135deg , white 0%, rgba(193, 241, 193,0.6) 100%);
+        margin: 2% auto;
+    }
+    .form-control{
+        width: 90%;
+        margin: 0 auto 15px auto;
+    }
+    label{
+        display: block;
+        margin-left: 5%;
+        font-weight: 500;
+    }
+    h1{
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    .btn-submit, .btn-reset {
+        display: block;
+        width: 50%;
+        margin: 15px auto;
+        border-radius: 25px;
+    }
+    .btn-reset {
+        background: #6c757d;
+        border-color: #6c757d;
+    }
+    .btn-reset:hover {
+        background: #5a6268;
+        border-color: #545b62;
+    }
+    form{
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center">
+        {% endif %}
+                <h2>{{ message }}</h2>
+                <button class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="container">
+    <h1>Edit Profile</h1>
+    <form action="{% url 'edit_tl_profile' teamlead.id  %}" onsubmit="return validate()" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="">First Name</label>
+            <input type="text" name="first_name" value="{{ user.first_name }}" placeholder="Enter First Name" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="">Last Name</label>
+            <input type="text" name="last_name" value="{{ user.last_name }}" placeholder="Enter Last Name" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="">Username</label>
+            <input type="text" name="username" id="username" value="{{ user.username }}" placeholder="Enter Username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="">Email</label>
+            <input type="email" name="email" id="mail" value="{{ user.email }}" placeholder="Enter Email" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="">Address</label>
+            <textarea name="address" class="form-control" placeholder="Enter Address">{{ teamlead.address }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="">Phone Number</label>
+            <input type="number" name="phonenumber" id="phno" value="{{ teamlead.phone_number }}" placeholder="Enter Phone Number" class="form-control" required>
+        </div>     
+
+        <button type="submit" class="btn btn-primary btn-submit">Update Profile</button>
+        <a href="{% url 'tlresetpassword' %}" onclick="return confirm('Are you sure you want to change password?')" class="btn btn-secondary btn-reset w-100">Reset Password</a>
+    </form>
+</div>
+
+<script>
+function validate(){
+    var phno = document.getElementById('phno').value;
+    var mail = document.getElementById('mail').value;
+    var phvalid = /^\d{10}$/;
+    var mailvalid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+\.[A-Za-z]{2,}(?:\.[A-Za-z]{2,})*$/;
+
+    if (!mailvalid.test(mail)){
+        alert('Enter a valid Email');
+        return false;
+    }
+    if (!phvalid.test(phno)){
+        alert('Enter a 10 Digit phone number');
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'adminnavbar.html' %}
+{% block content1 %}
+<style>
+    .project-form {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #b3ffe3 0%, #000000 100%);
+    }
+
+    .form-container {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 600px;
+        margin-top: 1%;
+        margin-bottom: 1%;
+        width: 100%;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .form-container h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+        color: #28a745;
+    }
+
+    .btn-success {
+        width: 100%;
+        font-size: 18px;
+    }
+</style>
+{% endblock %}
+
+{% block content2 %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'warning' %}
+            <div class="alert alert-danger alert-dismissible text-center" role="alert">
+        {% else %}
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+        {% endif %}
+                <h2 style="text-align: center;">{{ message }}</h2>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+    {% endfor %}
+{% endif %}
+
+<div class="project-form">
+    <div class="form-container">
+        <h2>Edit Project</h2>
+        <form action="{% url 'editproject' project.id %}" method="post" enctype="multipart/form-data" onsubmit="return validate()">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="project_name">Project Name</label>
+                <input type="text" class="form-control" name="prj_name" id="project_name" value="{{project.project_name}}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Project Description</label>
+                <textarea class="form-control" name="description" id="description" rows="3" required> {{project.description}}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="description">Project Requirements</label>
+                <input type="file" class="form-control" name="requirement"  id="project_req">                
+            </div>
+            <div class="form-group">
+                <label for="description">Client Name</label>
+                {% if project.client_name %}
+                <input class="form-control" name="client_name" value="{{project.client_name}}" id="clientname" type="text" required >
+                {% else %}
+                <input class="form-control" name="client_name"  id="clientname" type="text" required >
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="description">Client Details</label>
+                <textarea class="form-control" name="client_detail" id="client_detail" rows="3" required>{{project.client_detail}}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="teamlead">Assign to Team Lead</label>
+                <select class="form-control" name="teamlead" id="teamlead" required>
+                    <option value="{{ project.teamlead.id }}" selected>{{ project.teamlead.user.first_name }} {{ project.teamlead.user.last_name }}</option>
+                    {% for tl in teamleads %}
+                        <option value="{{ tl.id }}">{{ tl.user.first_name }} {{ tl.user.last_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" class="form-control" value="{{project.startdate|date:'Y-m-d'}}" name="startdate" id="startdate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_date">End Date</label>
+                <input type="date" class="form-control" name="enddate" value="{{project.enddate|date:'Y-m-d'}}" id="enddate" required>
+            </div>
+
+
+            <button type="submit" class="btn btn-success">Edit Project</button>
+        </form>
+    </div>
+</div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectedValue = "{{ project.teamlead.id }}"; // Get the selected course ID
+            const dropdown = document.getElementById('teamlead'); // The dropdown element
+      
+            // Loop through each option in the dropdown and hide the selected one from the list
+            for (let option of dropdown.options) {
+                if (option.value === selectedValue) {
+                    option.style.display = 'none'; // Hide the selected option from the list
+                    
+                }
+            }
+        });   
+        function validate(){
+        var startdate = document.getElementById('startdate').value
+        var enddate = document.getElementById('enddate').value
+        var sdat = new Date(startdate)
+        var edat = new Date(enddate)
+        var today = new Date()
+        if (sdat<today){
+            alert('Start date cannot be befor today')
+            return false
+        }
+        if (edat<sdat){
+            alert('Enddate cannot be before startdate')
+            return false
+        }
+        return true
+    }
+  
+    </script>
+{% endblock %}
